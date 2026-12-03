@@ -1,0 +1,30 @@
+name: Convert Fantaiying to M3U8
+
+on:
+  schedule:
+    - cron: '0 2,14 * * *'  # 每天北京时间 10:00 和 22:00 自动更新
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - run: python fantaiying_to_m3u.py
+      - name: Push M3U8 file
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git checkout --orphan latest_branch
+          git add -A
+          git commit -m "update vod m3u8 playlist"
+          git branch -D main
+          git branch -m main
+          git push -f origin main
